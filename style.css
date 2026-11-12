@@ -1,0 +1,302 @@
+body {
+    font-family: Arial, sans-serif;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    overflow: hidden;
+    background: url('photo/background.jpg') repeat-y;
+    background-size: cover;
+    animation: scrollBackground 180s linear infinite;
+}
+
+@keyframes scrollBackground {
+    0% {
+        background-position: 0 100%;
+    }
+    100% {
+        background-position: 0 0;
+    }
+}
+
+.container {
+            width: 90%;
+            height: 90%;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: rgba(255, 255, 255, 0.9);
+            overflow-y: auto; /* Enable vertical scrolling */
+            border-radius: 8px;
+        }
+
+
+.login, .register, .info {
+    padding: 20px;
+    flex: 1;
+}
+
+.login, .register {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.info {
+    background-color: #a10808e4;
+    color: #ecf0f1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+}
+
+input {
+    margin-bottom: 10px;
+    margin-right: 10px;
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    width: 90%;
+}
+
+button {
+    padding: 10px;
+    background-color: #c90b0b;
+    border: none;
+    color: #fff;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+button:hover {
+    background-color: #a10808;
+}
+
+.txtFin {
+    margin-top: 10px;
+    text-align: center;
+}
+
+.txtFin a {
+    color: #3498db;
+    text-decoration: none;
+}
+
+.txtFin a:hover {
+    text-decoration: underline;
+}
+
+.menu {
+    flex: 1;
+    padding: 10px;
+    margin-right: 20px;
+    border-right: 2px solid #ddd; /* Adds a right border */
+}
+
+.content {
+    flex: 3;
+    padding: 10px;
+}
+
+.logo {
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+.mangas-recents, .mangas-populaires {
+    display: flex;
+    gap: 20px;
+    overflow-x: auto;
+    padding-bottom: 10px;
+}
+
+.manga {
+    flex: 1;
+    text-align: center;
+}
+
+.manga img {
+    width: 105px;
+    height: 160px;
+    border-radius: 8px;
+}
+
+.menu ul img {
+    width: 30px;
+    height: auto;
+}
+
+/* Style for the menu buttons */
+.menu-button {
+    display: inline-block;
+    padding: 10px 15px;
+    margin: 5px 0;
+    background-color: #c90b0b;
+    color: white;
+    text-decoration: none;
+    border-radius: 5px;
+    transition: background-color 0.3s, transform 0.3s;
+}
+
+.menu-button:hover {
+    background-color: #a10808;
+    transform: translateY(-2px);
+}
+
+.menu ul {
+    list-style-type: none;
+    padding: 0;
+}
+
+.menu ul li {
+    margin: 5px 0;
+}
+
+.logo img {
+    width: 100px;
+    height: auto;
+}
+
+/*--Pour liste des mangas--*/
+
+.manga-list {
+    list-style-type: none;
+    padding: 0;
+}
+
+.manga-list li {
+    margin: 10px 0;
+    padding: 10px;
+    background-color: #f4f4f4;
+    border-radius: 5px;
+    display: flex;
+    align-items: center;
+}
+
+.manga-list li img {
+    width: 50px;
+    height: 75px;
+    object-fit: cover;
+    margin-right: 15px;
+    border-radius: 5px;
+}
+
+.manga-list li a {
+    text-decoration: none;
+    color: #333;
+    font-weight: bold;
+}
+
+.manga-list li a:hover {
+    text-decoration: underline;
+}
+
+/*--Pour la page liste des utilisateurs--*/
+.user-list {
+    list-style-type: none;
+    padding: 0;
+}
+
+.user-list li {
+    margin: 10px 0;
+    padding: 10px;
+    background-color: #f4f4f4;
+    border-radius: 5px;
+    display: flex;
+    align-items: center;
+}
+
+.user-list li img {
+    width: 50px;
+    height: 50px;
+    object-fit: cover;
+    margin-right: 15px;
+    border-radius: 50%;
+}
+
+.user-list li a {
+    text-decoration: none;
+    color: #333;
+    font-weight: bold;
+}
+
+.user-list li a:hover {
+    text-decoration: underline;
+}
+
+.user-role {
+    margin-left: auto;
+    padding: 5px 10px;
+    background-color: #ddd;
+    border-radius: 5px;
+    font-size: 0.9em;
+}
+
+.user-role.admin {
+    background-color: #ff6666;
+    color: white;
+}
+
+.user-role.user {
+    background-color: #66ccff;
+    color: white;
+}
+
+/*--pour profil--*/
+
+.profile-header {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.profile-header img {
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.profile-header h1 {
+    margin: 0;
+}
+
+.profile-header .user-role {
+    margin-left: auto;
+    padding: 5px 10px;
+    background-color: #ddd;
+    border-radius: 5px;
+    font-size: 0.9em;
+}
+
+.critiques {
+    margin-top: 30px;
+}
+
+.critiques h2 {
+    margin-bottom: 15px;
+}
+
+.critique {
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    padding: 10px;
+    margin-bottom: 10px;
+    background-color: #f9f9f9;
+}
+
+.critique h3 {
+    margin: 0 0 5px;
+}
+
+.critique p {
+    margin: 5px 0;
+}
+
+.critique .date {
+    font-size: 0.8em;
+    color: #777;
+}

@@ -1,0 +1,22 @@
+invité
+- consulter la liste des mangas
+- consulter la liste des auteur et leur page
+- consulter la liste des utilisateur et leur page
+- créer un compte
+utilisateur : 
+- consulter la liste des mangas
+- consulter la liste des auteur et leur page
+- consulter la liste des utilisateur et leur page
+- créer un compte
+- se connecter
+- donner une critique sur un manga (un commentaire et une note)
+administrateur : 
+- consulter la liste des mangas
+- consulter la liste des auteur et leur page
+- consulter la liste des utilisateur et leur page
+- créer un compte
+- se connecter
+- donner une critique sur un manga (un commentaire et une note)
+- modifier, supprimer, creer un compte utilisateur
+- modifier, supprimer, creer un manga
+- modifier, supprimer, creer un auteur
