@@ -1,5 +1,5 @@
 <?php
-session_start();
+require_once __DIR__ . '/security.php';
 include("traitement/connexion.php");
 
 // Vérifier si l'utilisateur est connecté et s'il est administrateur
@@ -54,11 +54,12 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         <?php if (!empty($errors)) : ?>
             <div class="errors">
                 <?php foreach ($errors as $error) : ?>
-                    <p><?php echo $error; ?></p>
+                    <p><?php echo h($error); ?></p>
                 <?php endforeach; ?>
             </div>
         <?php endif; ?>
         <form action="<?php echo htmlspecialchars($_SERVER["PHP_SELF"]); ?>" method="post">
+            <?= csrf_field() ?>
             <label for="id_manga">Sélectionnez le manga à supprimer:</label>
             <select id="id_manga" name="id_manga" required>
                 <option value="">Sélectionnez le manga</option>
@@ -66,7 +67,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                 $requete_mangas = "SELECT id_manga, nom_manga FROM manga ORDER BY nom_manga";
                 $result_mangas = mysqli_query($connexionBd, $requete_mangas);
                 while ($manga = mysqli_fetch_assoc($result_mangas)) {
-                    echo "<option value='" . $manga['id_manga'] . "'>" . $manga['nom_manga'] . "</option>";
+                    echo "<option value='" . h($manga['id_manga']) . "'>" . h($manga['nom_manga']) . "</option>";
                 }
                 ?>
             </select>

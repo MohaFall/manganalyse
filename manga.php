@@ -1,5 +1,5 @@
 <?php
-session_start();
+require_once __DIR__ . '/security.php';
 include("traitement/connexion.php");
 
 // Récupérer l'ID du manga depuis l'URL
@@ -33,23 +33,6 @@ mysqli_stmt_bind_param($stmt, "i", $id_manga);
 mysqli_stmt_execute($stmt);
 $result_critiques = mysqli_stmt_get_result($stmt);
 
-// Vérifier si l'utilisateur est connecté
-if (isset($_SESSION['utilisateur_id'])) {
-    $utilisateur_id = $_SESSION['utilisateur_id'];
-
-    // Si le formulaire pour ajouter une critique est soumis
-    if (isset($_POST['note']) && isset($_POST['commentaire'])) {
-        $note = $_POST['note'];
-        $commentaire = $_POST['commentaire'];
-        
-        // Insérer la critique dans la base de données
-        $requete_ajouter_critique = "INSERT INTO critique (id_utilisateur, id_manga, note, commentaire) VALUES (?, ?, ?, ?)";
-        $stmt = mysqli_prepare($connexionBd, $requete_ajouter_critique);
-        mysqli_stmt_bind_param($stmt, "iiis", $utilisateur_id, $id_manga, $note, $commentaire);
-        mysqli_stmt_execute($stmt);
-    }
-}
-
 ?>
 
 <!DOCTYPE html>
@@ -58,7 +41,7 @@ if (isset($_SESSION['utilisateur_id'])) {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title><?php echo $manga['nom_manga']; ?> - MangAnalyse</title>
+    <title><?php echo h($manga['nom_manga']); ?> - MangAnalyse</title>
     <link rel="stylesheet" href="style.css">
     <link rel="icon" href="photo/logo_icone.png">
     <style>
@@ -102,25 +85,25 @@ if (isset($_SESSION['utilisateur_id'])) {
 <body>
     <div class="container">
         <div class="menu">
-            <img src="photo/manga/<?php echo $manga['photo_manga']; ?>" alt="<?php echo $manga['nom_manga']; ?>">
+            <img src="photo/manga/<?php echo h($manga['photo_manga']); ?>" alt="<?php echo h($manga['nom_manga']); ?>">
             <!-- Contenu du menu -->
         </div>
         <div class="content">
-            <h1><?php echo $manga['nom_manga']; ?></h1>
-            <p><strong>Auteur:</strong> <?php echo $manga['nom_auteur']." ".$manga['prenom_auteur']; ?></p>
-            <p><strong>Date de sortie:</strong> <?php echo $manga['date_sortie']; ?></p>
-            <p><strong>Genre:</strong> <?php echo $manga['genre']; ?></p>
-            <p><strong>Note moyenne:</strong> <?php echo round($manga['moyenne_note'], 1); ?></p>
-            <p><strong>Meilleure note:</strong> <?php echo $manga['meilleure_note']; ?></p>
-            <p><strong>Pire note:</strong> <?php echo $manga['pire_note']; ?></p>
+            <h1><?php echo h($manga['nom_manga']); ?></h1>
+            <p><strong>Auteur:</strong> <?php echo h($manga['nom_auteur']." ".$manga['prenom_auteur']); ?></p>
+            <p><strong>Date de sortie:</strong> <?php echo h($manga['date_sortie']); ?></p>
+            <p><strong>Genre:</strong> <?php echo h($manga['genre']); ?></p>
+            <p><strong>Note moyenne:</strong> <?php echo h(round($manga['moyenne_note'], 1)); ?></p>
+            <p><strong>Meilleure note:</strong> <?php echo h($manga['meilleure_note']); ?></p>
+            <p><strong>Pire note:</strong> <?php echo h($manga['pire_note']); ?></p>
 
             <h2>Les 5 dernières critiques</h2>
             <ul>
                 <?php while ($critique = mysqli_fetch_assoc($result_critiques)) : ?>
                     <li>
-                        <img src="photo/user/<?php echo $critique['photo_utilisateur']; ?>" alt="<?php echo $critique['pseudo']; ?>">
-                        <strong><?php echo $critique['pseudo']; ?></strong> (<?php echo $critique['note']; ?>/10)
-                        <p><?php echo $critique['commentaire']; ?></p>
+                        <img src="photo/user/<?php echo h($critique['photo_utilisateur']); ?>" alt="<?php echo h($critique['pseudo']); ?>">
+                        <strong><?php echo h($critique['pseudo']); ?></strong> (<?php echo h($critique['note']); ?>/10)
+                        <p><?php echo h($critique['commentaire']); ?></p>
                     </li>
                 <?php endwhile; ?>
             </ul>
@@ -129,7 +112,8 @@ if (isset($_SESSION['utilisateur_id'])) {
             <?php if (isset($_SESSION['utilisateur_id'])) : ?>
                 <h2>Laisser une critique</h2>
                 <form action="traitement/critique.php" method="post">
-                    <input type="hidden" name="id_manga" value="<?php echo $id_manga; ?>">
+                    <?= csrf_field() ?>
+                    <input type="hidden" name="id_manga" value="<?php echo h($id_manga); ?>">
                     <label for="note">Note (sur 10):</label>
                     <input type="number" id="note" name="note" min="1" max="10" required><br>
                     <label for="commentaire">Commentaire:</label><br>

@@ -1,5 +1,5 @@
 <?php
-session_start();
+require_once __DIR__ . '/security.php';
 include("traitement/connexion.php");
 
 // Récupérer tous les genres de manga
@@ -76,12 +76,12 @@ while ($row = mysqli_fetch_assoc($result_mangas_par_genre)) {
 
         <?php while ($genre = mysqli_fetch_assoc($result_genres)) : ?>
             <div class="genre">
-                <h2><?php echo $genre['nom_genre']; ?></h2>
+                <h2><?php echo h($genre['nom_genre']); ?></h2>
                 <ul class="manga-list">
                     <?php foreach ($mangas_par_genre[$genre['nom_genre']] as $manga) : ?>
                         <li>
-                            <a href="manga.php?id=<?php echo $manga['id_manga']; ?>">
-                                <img src="photo/manga/<?php echo $manga['photo_manga']; ?>" alt=""><?php echo $manga['nom_manga']; ?>
+                            <a href="manga.php?id=<?php echo h($manga['id_manga']); ?>">
+                                <img src="photo/manga/<?php echo h($manga['photo_manga']); ?>" alt=""><?php echo h($manga['nom_manga']); ?>
                             </a>
                         </li>
                     <?php endforeach; ?>

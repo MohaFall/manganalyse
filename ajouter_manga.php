@@ -1,5 +1,5 @@
 <?php
-session_start();
+require_once __DIR__ . '/security.php';
 include("traitement/connexion.php");
 
 // Vérifier si l'utilisateur est connecté et s'il est administrateur
@@ -32,23 +32,11 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     if (empty($_FILES['photo_manga']['name'])) {
         $photo_manga_err = "Veuillez sélectionner une photo pour le manga.";
     } else {
-        // Chemin du dossier où seront stockées les photos des mangas
-        $dossier_upload = "photo/manga/";
-        // Chemin complet du fichier
-        $fichier_upload = $dossier_upload . basename($_FILES["photo_manga"]["name"]);
-        // Extension de fichier autorisée
-        $extension_fichier = pathinfo($fichier_upload, PATHINFO_EXTENSION);
-        $extension_autorisee = array('jpg', 'jpeg', 'png', 'gif');
-
-        if (!in_array($extension_fichier, $extension_autorisee)) {
-            $photo_manga_err = "Seuls les fichiers JPG, JPEG, PNG et GIF sont autorisés.";
+        $image_name = saveImage($_FILES['photo_manga'], 'photo/manga');
+        if ($image_name === null) {
+            $photo_manga_err = "Seules les images JPG, PNG et GIF sont acceptées.";
         } else {
-            // Télécharger le fichier
-            if (move_uploaded_file($_FILES["photo_manga"]["tmp_name"], $fichier_upload)) {
-                $photo_manga = basename($_FILES["photo_manga"]["name"]);
-            } else {
-                $photo_manga_err = "Une erreur s'est produite lors du téléchargement de la photo.";
-            }
+            $photo_manga = $image_name;
         }
     }
 
@@ -87,19 +75,20 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         <?php if (!empty($errors)) : ?>
             <div class="errors">
                 <?php foreach ($errors as $error) : ?>
-                    <p><?php echo $error; ?></p>
+                    <p><?php echo h($error); ?></p>
                 <?php endforeach; ?>
             </div>
         <?php endif; ?>
         <form action="<?php echo htmlspecialchars($_SERVER["PHP_SELF"]); ?>" method="post" enctype="multipart/form-data">
+            <?= csrf_field() ?>
             <label for="nom_manga">Nom du Manga:</label>
-            <input type="text" id="nom_manga" name="nom_manga" value="<?php echo $nom_manga; ?>" required>
+            <input type="text" id="nom_manga" name="nom_manga" value="<?php echo h($nom_manga); ?>" required>
                     <br>
             <label for="photo_manga">Photo du Manga:</label>
             <input type="file" id="photo_manga" name="photo_manga" required>
                     <br>
             <label for="date_sortie">Date de Sortie:</label>
-            <input type="date" id="date_sortie" name="date_sortie" value="<?php echo $date_sortie; ?>" required>
+            <input type="date" id="date_sortie" name="date_sortie" value="<?php echo h($date_sortie); ?>" required>
                     <br>
             <label for="id_auteur">Auteur:</label>
             <select id="id_auteur" name="id_auteur" required>
@@ -108,7 +97,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                 $requete_auteurs = "SELECT id_auteur, nom_auteur, prenom_auteur FROM auteur ORDER BY nom_auteur, prenom_auteur";
                 $result_auteurs = mysqli_query($connexionBd, $requete_auteurs);
                 while ($auteur = mysqli_fetch_assoc($result_auteurs)) {
-                    echo "<option value='" . $auteur['id_auteur'] . "'>" . $auteur['nom_auteur'] . " " . $auteur['prenom_auteur'] . "</option>";
+                    echo "<option value='" . h($auteur['id_auteur']) . "'>" . h($auteur['nom_auteur']) . " " . h($auteur['prenom_auteur']) . "</option>";
                 }
                 ?>
             </select>
@@ -120,7 +109,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                 $requete_genres = "SELECT id_genre, nom_genre FROM genre ORDER BY nom_genre";
                 $result_genres = mysqli_query($connexionBd, $requete_genres);
                 while ($genre = mysqli_fetch_assoc($result_genres)) {
-                    echo "<option value='" . $genre['id_genre'] . "'>" . $genre['nom_genre'] . "</option>";
+                    echo "<option value='" . h($genre['id_genre']) . "'>" . h($genre['nom_genre']) . "</option>";
                 }
                 ?>
             </select>

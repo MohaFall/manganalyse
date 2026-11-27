@@ -1,5 +1,5 @@
 <?php
-session_start();
+require_once __DIR__ . '/security.php';
 include("traitement/connexion.php");
 
 // Récupérer l'ID de l'utilisateur depuis l'URL
@@ -31,13 +31,15 @@ if ($is_own_profile && $_SERVER['REQUEST_METHOD'] == 'POST') {
     }
 
     if (isset($_FILES['photo']) && $_FILES['photo']['error'] == 0) {
-        $photo_path = 'photo/user/' . basename($_FILES['photo']['name']);
-        if (move_uploaded_file($_FILES['photo']['tmp_name'], $photo_path)) {
+        $photo_name = saveImage($_FILES['photo'], 'photo/user');
+        if ($photo_name !== null) {
             $requete_update_photo = "UPDATE utilisateur SET photo_utilisateur = ? WHERE id_utilisateur = ?";
             $stmt = mysqli_prepare($connexionBd, $requete_update_photo);
-            mysqli_stmt_bind_param($stmt, "si", $_FILES['photo']['name'], $id_utilisateur);
+            mysqli_stmt_bind_param($stmt, "si", $photo_name, $id_utilisateur);
             mysqli_stmt_execute($stmt);
-            $user['photo_utilisateur'] = basename($_FILES['photo']['name']); // Mettre à jour la photo dans l'array utilisateur
+            $user['photo_utilisateur'] = $photo_name; // Mettre à jour la photo dans l'array utilisateur
+        } else {
+            $photo_err = "Seules les images JPG, PNG et GIF sont acceptées.";
         }
     }
 }
@@ -60,7 +62,7 @@ $result_critiques = mysqli_stmt_get_result($stmt_critiques);
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Profil de <?php echo $user['pseudo']; ?> - MangAnalyse</title>
+    <title>Profil de <?php echo h($user['pseudo']); ?> - MangAnalyse</title>
     <link rel="stylesheet" href="style.css">
     <link rel="icon" href="photo/logo_icone.png">
     <style>
@@ -113,19 +115,23 @@ $result_critiques = mysqli_stmt_get_result($stmt_critiques);
 <body>
     <div class="container">
         <div class="profile-header">
-            <img src="photo/user/<?php echo $user['photo_utilisateur']; ?>" alt="<?php echo $user['pseudo']; ?>">
-            <h1><?php echo $user['pseudo']; ?></h1>
-            <span class="user-role <?php echo strtolower($user['nom_fonction']); ?>">
-                <?php echo ucfirst($user['nom_fonction']); ?>
+            <img src="photo/user/<?php echo h($user['photo_utilisateur']); ?>" alt="<?php echo h($user['pseudo']); ?>">
+            <h1><?php echo h($user['pseudo']); ?></h1>
+            <span class="user-role <?php echo h(strtolower($user['nom_fonction'])); ?>">
+                <?php echo h(ucfirst($user['nom_fonction'])); ?>
             </span>
             <a href="accueil.php"><button>Retour</button></a>
 
         </div>
 
         <?php if ($is_own_profile) : ?>
-            <form action="profil.php?id=<?php echo $id_utilisateur; ?>" method="post" enctype="multipart/form-data">
+            <?php if (isset($photo_err)) : ?>
+                <p><?php echo h($photo_err); ?></p>
+            <?php endif; ?>
+            <form action="profil.php?id=<?php echo h($id_utilisateur); ?>" method="post" enctype="multipart/form-data">
+                <?= csrf_field() ?>
                 <label for="pseudo">Nouveau pseudo:</label>
-                <input type="text" id="pseudo" name="pseudo" value="<?php echo $user['pseudo']; ?>">
+                <input type="text" id="pseudo" name="pseudo" value="<?php echo h($user['pseudo']); ?>">
 
                 <label for="photo">Nouvelle photo:</label>
                 <input type="file" id="photo" name="photo">
@@ -138,9 +144,9 @@ $result_critiques = mysqli_stmt_get_result($stmt_critiques);
             <h2>Critiques émises</h2>
             <?php while ($critique = mysqli_fetch_assoc($result_critiques)) : ?>
                 <div class="critique">
-                    <h3><?php echo $critique['nom_manga']; ?></h3>
-                    <p><?php echo $critique['commentaire']; ?></p>
-                    <p class="note">note : <?php echo ( $critique['note']); ?></p>
+                    <h3><?php echo h($critique['nom_manga']); ?></h3>
+                    <p><?php echo h($critique['commentaire']); ?></p>
+                    <p class="note">note : <?php echo h(( $critique['note'])); ?></p>
                 </div>
             <?php endwhile; ?>
         </div>

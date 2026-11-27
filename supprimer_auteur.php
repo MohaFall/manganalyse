@@ -1,5 +1,5 @@
 <?php
-session_start();
+require_once __DIR__ . '/security.php';
 include("traitement/connexion.php");
 
 // Vérifier si l'utilisateur est connecté et s'il est administrateur
@@ -51,6 +51,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     <div class="container">
         <h1>Supprimer un Auteur</h1>
         <form action="<?php echo htmlspecialchars($_SERVER["PHP_SELF"]); ?>" method="post">
+            <?= csrf_field() ?>
             <label for="id_auteur">Sélectionner un auteur à supprimer :</label>
             <select id="id_auteur" name="id_auteur" required>
                 <option value="">Sélectionner un auteur</option>
@@ -58,7 +59,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                 $requete_auteurs = "SELECT id_auteur, nom_auteur, prenom_auteur FROM auteur ORDER BY nom_auteur, prenom_auteur";
                 $result_auteurs = mysqli_query($connexionBd, $requete_auteurs);
                 while ($auteur = mysqli_fetch_assoc($result_auteurs)) {
-                    echo "<option value='" . $auteur['id_auteur'] . "'>" . $auteur['nom_auteur'] . " " . $auteur['prenom_auteur'] . "</option>";
+                    echo "<option value='" . h($auteur['id_auteur']) . "'>" . h($auteur['nom_auteur']) . " " . h($auteur['prenom_auteur']) . "</option>";
                 }
                 ?>
             </select>

@@ -1,3 +1,4 @@
+<?php require_once __DIR__ . '/security.php'; ?>
 <!DOCTYPE html>
 <html lang="fr">
 
@@ -24,13 +25,12 @@
 </head>
 
 <body>
-    <?php session_start()?>
     <div class="container">
         <div class="menu">
             <div class="logo">
                 <img src="photo/logo_transparent.png" alt="Logo du site" width="100">
             </div>
-            <h2>Bienvenue <?php if (isset($_SESSION['utilisateur_id'])) { echo " ".$_SESSION['pseudo']; }?></h2>
+            <h2>Bienvenue <?php if (isset($_SESSION['utilisateur_id'])) { echo " " . h($_SESSION['pseudo']); }?></h2>
             <nav>
                 <ul>
                     <li><a class="menu-button" href="listemangas.php">Mangas</a></li>
@@ -66,9 +66,9 @@
 
                 while ($row = mysqli_fetch_assoc($resultat_recents)) {
                     echo '<div class="manga">';
-                    echo '<a href="manga.php?id=' . $row['id_manga'] . '">';
-                    echo '<img src="photo/manga/' . $row['photo_manga'] . '" alt="' . $row['nom_manga'] . '">';
-                    echo '<p>' . $row['nom_manga'] . '</p>';
+                    echo '<a href="manga.php?id=' . h($row['id_manga']) . '">';
+                    echo '<img src="photo/manga/' . h($row['photo_manga']) . '" alt="' . h($row['nom_manga']) . '">';
+                    echo '<p>' . h($row['nom_manga']) . '</p>';
                     echo '</a>';
                     echo '</div>';
                 }
@@ -87,9 +87,9 @@
 
                 while ($row = mysqli_fetch_assoc($resultat_populaires)) {
                     echo '<div class="manga">';
-                    echo '<a href="manga.php?id=' . $row['id_manga'] . '">';
-                    echo '<img src="photo/manga/' . $row['photo_manga'] . '" alt="' . $row['nom_manga'] . '">';
-                    echo '<p>' . $row['nom_manga'] . '</p>';
+                    echo '<a href="manga.php?id=' . h($row['id_manga']) . '">';
+                    echo '<img src="photo/manga/' . h($row['photo_manga']) . '" alt="' . h($row['nom_manga']) . '">';
+                    echo '<p>' . h($row['nom_manga']) . '</p>';
                     echo '</a>';
                     echo '</div>';
                 }

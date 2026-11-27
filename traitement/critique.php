@@ -1,5 +1,5 @@
 <?php
-session_start();
+require_once __DIR__ . '/../security.php';
 include("connexion.php");
 
 // Vérifier si l'utilisateur est connecté
@@ -9,7 +9,7 @@ if (!isset($_SESSION['utilisateur_id'])) {
 }
 
 $utilisateur_id = $_SESSION['utilisateur_id'];
-$id_manga = $_POST['id_manga'];
+$id_manga = (int) $_POST['id_manga'];
 $note = $_POST['note'];
 $commentaire = $_POST['commentaire'];
 

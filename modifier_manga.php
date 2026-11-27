@@ -1,5 +1,5 @@
 <?php
-session_start();
+require_once __DIR__ . '/security.php';
 include("traitement/connexion.php");
 
 // Vérifier si l'utilisateur est connecté et s'il est administrateur
@@ -54,23 +54,11 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST["modifier_manga"])) {
 
     // Valider la photo du manga
     if (!empty($_FILES['photo_manga']['name'])) {
-        // Chemin du dossier où seront stockées les photos des mangas
-        $dossier_upload = "photo/manga/";
-        // Chemin complet du fichier
-        $fichier_upload = $dossier_upload . basename($_FILES["photo_manga"]["name"]);
-        // Extension de fichier autorisée
-        $extension_fichier = pathinfo($fichier_upload, PATHINFO_EXTENSION);
-        $extension_autorisee = array('jpg', 'jpeg', 'png', 'gif');
-
-        if (!in_array($extension_fichier, $extension_autorisee)) {
-            $photo_manga_err = "Seuls les fichiers JPG, JPEG, PNG et GIF sont autorisés.";
+        $image_name = saveImage($_FILES['photo_manga'], 'photo/manga');
+        if ($image_name === null) {
+            $photo_manga_err = "Seules les images JPG, PNG et GIF sont acceptées.";
         } else {
-            // Télécharger le fichier
-            if (move_uploaded_file($_FILES["photo_manga"]["tmp_name"], $fichier_upload)) {
-                $photo_manga = basename($_FILES["photo_manga"]["name"]);
-            } else {
-                $photo_manga_err = "Une erreur s'est produite lors du téléchargement de la photo.";
-            }
+            $photo_manga = $image_name;
         }
     }
 
@@ -78,7 +66,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST["modifier_manga"])) {
     if (empty($nom_manga_err) && empty($photo_manga_err)) {
         $requete_modification_manga = "UPDATE manga SET nom_manga=?, id_auteur=?, date_sortie=?, id_genre=?, photo_manga=? WHERE id_manga=?";
         $stmt = mysqli_prepare($connexionBd, $requete_modification_manga);
-        mysqli_stmt_bind_param($stmt, "sisssi", $nom_manga, $id_auteur, $date_sortie, $id_genre, $_FILES['photo_manga']['name'], $id_manga);
+        mysqli_stmt_bind_param($stmt, "sisssi", $nom_manga, $id_auteur, $date_sortie, $id_genre, $photo_manga, $id_manga);
 
         if (mysqli_stmt_execute($stmt)) {
             // Rediriger vers la page d'accueil après la mise à jour du manga
@@ -105,6 +93,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST["modifier_manga"])) {
                 <div class="container">
                     <h1>Modifier un Manga</h1>
                     <form action="<?php echo htmlspecialchars($_SERVER["PHP_SELF"]); ?>" method="post" enctype="multipart/form-data">
+                        <?= csrf_field() ?>
                         <label for="id_manga">Sélectionner un manga à modifier :</label>
                         <select id="id_manga" name="id_manga">
                             <option value="">Sélectionner un manga</option>
@@ -112,13 +101,13 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST["modifier_manga"])) {
                             $requete_mangas = "SELECT id_manga, nom_manga FROM manga ORDER BY nom_manga";
                             $result_mangas = mysqli_query($connexionBd, $requete_mangas);
                             while ($manga = mysqli_fetch_assoc($result_mangas)) {
-                                echo "<option value='" . $manga['id_manga'] . "'>" . $manga['nom_manga'] . "</option>";
+                                echo "<option value='" . h($manga['id_manga']) . "'>" . h($manga['nom_manga']) . "</option>";
                             }
                             ?>
                         </select>
             
                         <label for="nom_manga">Nom du Manga:</label>
-                        <input type="text" id="nom_manga" name="nom_manga" value="<?php echo $nom_manga; ?>" required>
+                        <input type="text" id="nom_manga" name="nom_manga" value="<?php echo h($nom_manga); ?>" required>
                         <br>
             
                         <label for="photo_manga">Photo du Manga:</label>
@@ -126,7 +115,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST["modifier_manga"])) {
                         <br>
             
                         <label for="date_sortie">Date de Sortie:</label>
-                        <input type="date" id="date_sortie" name="date_sortie" value="<?php echo $date_sortie; ?>" required>
+                        <input type="date" id="date_sortie" name="date_sortie" value="<?php echo h($date_sortie); ?>" required>
                         <br>
             
                         <label for="id_auteur">Auteur:</label>
@@ -136,7 +125,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST["modifier_manga"])) {
                             $requete_auteurs = "SELECT id_auteur, nom_auteur, prenom_auteur FROM auteur ORDER BY nom_auteur, prenom_auteur";
                             $result_auteurs = mysqli_query($connexionBd, $requete_auteurs);
                             while ($auteur = mysqli_fetch_assoc($result_auteurs)) {
-                                echo "<option value='" . $auteur['id_auteur'] . "'>" . $auteur['nom_auteur'] . " " . $auteur['prenom_auteur'] . "</option>";
+                                echo "<option value='" . h($auteur['id_auteur']) . "'>" . h($auteur['nom_auteur']) . " " . h($auteur['prenom_auteur']) . "</option>";
                             }
                             ?>
                         </select>
@@ -149,7 +138,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST["modifier_manga"])) {
                             $requete_genres = "SELECT id_genre, nom_genre FROM genre ORDER BY nom_genre";
                             $result_genres = mysqli_query($connexionBd, $requete_genres);
                             while ($genre = mysqli_fetch_assoc($result_genres)) {
-                                echo "<option value='" . $genre['id_genre'] . "'>" . $genre['nom_genre'] . "</option>";
+                                echo "<option value='" . h($genre['id_genre']) . "'>" . h($genre['nom_genre']) . "</option>";
                             }
                             ?>
                         </select>

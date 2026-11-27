@@ -1,3 +1,4 @@
+<?php require_once __DIR__ . '/../security.php'; ?>
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -20,13 +21,11 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
     // Gestion de l'envoi de la photo de profil
     if (isset($_FILES['file']) && $_FILES['file']['error'] == 0) {
-        $file_name = basename($_FILES['file']['name']);
-        $extension = strtolower(pathinfo($file_name, PATHINFO_EXTENSION));
-        $path = "../photo/user/$file_name";
+        $file_name = saveImage($_FILES['file'], 'photo/user');
 
-        if (!in_array($extension, ['jpg', 'jpeg', 'png', 'gif'])) {
+        if ($file_name === null) {
             echo "<center><p>Seules les images JPG, PNG et GIF sont acceptées</p></center>";
-        } elseif (move_uploaded_file($_FILES['file']['tmp_name'], $path)) {
+        } else {
             // id_fonction = 2 : compte utilisateur normal
             $stmt = mysqli_prepare($connexionBd, "INSERT INTO utilisateur (pseudo, login, mot_de_passe, photo_utilisateur, id_fonction) VALUES (?, ?, ?, ?, 2)");
             mysqli_stmt_bind_param($stmt, "ssss", $pseudo, $login, $mdp, $file_name);
@@ -36,8 +35,6 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             } else {
                 echo "<center><p>Erreur lors de l'enregistrement</p></center>";
             }
-        } else {
-            echo "<center><p>Erreur lors du chargement de l'image</p></center>";
         }
     } else {
         echo "<center><p>Aucune image téléchargée ou une erreur est survenue</p></center>";

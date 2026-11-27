@@ -1,5 +1,5 @@
 <?php
-session_start();
+require_once __DIR__ . '/security.php';
 include("traitement/connexion.php");
 
 // Récupérer tous les utilisateurs
@@ -44,12 +44,12 @@ $result_users = mysqli_query($connexionBd, $requete_users);
         <ul class="user-list">
             <?php while ($user = mysqli_fetch_assoc($result_users)) : ?>
                 <li>
-                    <img src="photo/user/<?php echo $user['photo_utilisateur']; ?>" alt="<?php echo $user['pseudo']; ?>">
-                    <a href="profil.php?id=<?php echo $user['id_utilisateur']; ?>">
-                        <?php echo $user['pseudo']; ?>
+                    <img src="photo/user/<?php echo h($user['photo_utilisateur']); ?>" alt="<?php echo h($user['pseudo']); ?>">
+                    <a href="profil.php?id=<?php echo h($user['id_utilisateur']); ?>">
+                        <?php echo h($user['pseudo']); ?>
                     </a>
-                    <span class="user-role <?php echo strtolower($user['nom_fonction']); ?>">
-                        <?php echo ucfirst($user['nom_fonction']); ?>
+                    <span class="user-role <?php echo h(strtolower($user['nom_fonction'])); ?>">
+                        <?php echo h(ucfirst($user['nom_fonction'])); ?>
                     </span>
                 </li>
             <?php endwhile; ?>

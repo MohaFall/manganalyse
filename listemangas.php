@@ -1,5 +1,5 @@
 <?php
-session_start();
+require_once __DIR__ . '/security.php';
 include("traitement/connexion.php");
 
 // Récupérer tous les mangas
@@ -32,9 +32,9 @@ $result_mangas = mysqli_query($connexionBd, $requete_mangas);
         <ul class="manga-list">
             <?php while ($manga = mysqli_fetch_assoc($result_mangas)) : ?>
                 <li>
-                    <img src="photo/manga/<?php echo $manga['photo_manga']; ?>" alt="<?php echo $manga['nom_manga']; ?>">
-                    <a href="manga.php?id=<?php echo $manga['id_manga']; ?>">
-                        <?php echo $manga['nom_manga']; ?> - <?php echo $manga['nom_auteur'] . " " . $manga['prenom_auteur']; ?> (<?php echo $manga['genre']; ?>)
+                    <img src="photo/manga/<?php echo h($manga['photo_manga']); ?>" alt="<?php echo h($manga['nom_manga']); ?>">
+                    <a href="manga.php?id=<?php echo h($manga['id_manga']); ?>">
+                        <?php echo h($manga['nom_manga']); ?> - <?php echo h($manga['nom_auteur'] . " " . $manga['prenom_auteur']); ?> (<?php echo h($manga['genre']); ?>)
                     </a>
                 </li>
             <?php endwhile; ?>

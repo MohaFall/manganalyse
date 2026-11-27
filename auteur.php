@@ -1,5 +1,5 @@
 <?php
-session_start();
+require_once __DIR__ . '/security.php';
 include("traitement/connexion.php");
 
 // Récupérer l'ID de l'auteur depuis l'URL
@@ -27,7 +27,7 @@ $result_mangas_auteur = mysqli_stmt_get_result($stmt);
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title><?php echo $auteur['nom_auteur'] . " " . $auteur['prenom_auteur']; ?> - MangAnalyse</title>
+    <title><?php echo h($auteur['nom_auteur'] . " " . $auteur['prenom_auteur']); ?> - MangAnalyse</title>
     <link rel="stylesheet" href="style.css">
     <link rel="icon" href="photo/logo_icone.png">
     <style>
@@ -92,20 +92,20 @@ $result_mangas_auteur = mysqli_stmt_get_result($stmt);
     <div class="container">
 
         <div class="auteur-info">
-            <img src="photo/auteur/<?php echo $auteur['photo_auteur']; ?>" alt="<?php echo $auteur['nom_auteur'] . " " . $auteur['prenom_auteur']; ?>">
-            <h1><?php echo $auteur['nom_auteur'] . " " . $auteur['prenom_auteur']; ?></h1>
-            <?php echo "Date de naissance : ".$auteur['date_naissance']; ?>
+            <img src="photo/auteur/<?php echo h($auteur['photo_auteur']); ?>" alt="<?php echo h($auteur['nom_auteur'] . " " . $auteur['prenom_auteur']); ?>">
+            <h1><?php echo h($auteur['nom_auteur'] . " " . $auteur['prenom_auteur']); ?></h1>
+            <?php echo h("Date de naissance : ".$auteur['date_naissance']); ?>
         </div>
 
-        <h2>Mangas de <?php echo $auteur['nom_auteur'] . " " . $auteur['prenom_auteur']; ?></h2>
+        <h2>Mangas de <?php echo h($auteur['nom_auteur'] . " " . $auteur['prenom_auteur']); ?></h2>
         <a href="accueil.php"><button>Retour</button></a>
 
         <ul class="mangas-list">
             <?php while ($manga = mysqli_fetch_assoc($result_mangas_auteur)) : ?>
                 <li>
-                    <img src="photo/manga/<?php echo $manga['photo_manga']; ?>" alt="<?php echo $manga['nom_manga']; ?>">
-                    <a href="manga.php?id=<?php echo $manga['id_manga']; ?>">
-                        <?php echo $manga['nom_manga']; ?>
+                    <img src="photo/manga/<?php echo h($manga['photo_manga']); ?>" alt="<?php echo h($manga['nom_manga']); ?>">
+                    <a href="manga.php?id=<?php echo h($manga['id_manga']); ?>">
+                        <?php echo h($manga['nom_manga']); ?>
                     </a>
                 </li>
             <?php endwhile; ?>

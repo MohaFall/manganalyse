@@ -25,6 +25,7 @@ les comptes.
 - Une critique (note + commentaire) par utilisateur et par manga.
 - **Administrateur** : ajouter, modifier et supprimer des mangas, des auteurs et des utilisateurs.
 - Accès aux pages d'administration contrôlé sur chaque page.
+- Sécurité : jeton CSRF sur les formulaires, affichages échappés, photos vérifiées, session renouvelée à la connexion.
 
 ## Technologies
 

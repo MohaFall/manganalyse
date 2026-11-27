@@ -1,5 +1,5 @@
 <?php
-session_start();
+require_once __DIR__ . '/security.php';
 include("traitement/connexion.php");
 
 // Vérifier si l'utilisateur est connecté et s'il est administrateur
@@ -53,6 +53,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     <div class="container">
         <h1>Supprimer un Utilisateur</h1>
         <form action="<?php echo htmlspecialchars($_SERVER["PHP_SELF"]); ?>" method="post">
+            <?= csrf_field() ?>
             <label for="id_utilisateur">Sélectionner un utilisateur à supprimer :</label>
             <select id="id_utilisateur" name="id_utilisateur" required>
                 <option value="">Sélectionner un utilisateur</option>
@@ -60,7 +61,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                 $requete_utilisateurs = "SELECT id_utilisateur, pseudo FROM utilisateur ORDER BY pseudo";
                 $result_utilisateurs = mysqli_query($connexionBd, $requete_utilisateurs);
                 while ($utilisateur = mysqli_fetch_assoc($result_utilisateurs)) {
-                    echo "<option value='" . $utilisateur['id_utilisateur'] . "'>" . $utilisateur['pseudo'] . "</option>";
+                    echo "<option value='" . h($utilisateur['id_utilisateur']) . "'>" . h($utilisateur['pseudo']) . "</option>";
                 }
                 ?>
             </select>

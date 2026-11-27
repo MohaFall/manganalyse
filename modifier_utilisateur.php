@@ -1,5 +1,5 @@
 <?php
-session_start();
+require_once __DIR__ . '/security.php';
 include("traitement/connexion.php");
 
 // Vérifier si l'utilisateur est connecté et s'il est administrateur
@@ -57,23 +57,11 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST["modifier_utilisateur"]
 
     // Valider la photo de l'utilisateur
     if (!empty($_FILES['photo_utilisateur']['name'])) {
-        // Chemin du dossier où seront stockées les photos des utilisateurs
-        $dossier_upload = "photo/user/";
-        // Chemin complet du fichier
-        $fichier_upload = $dossier_upload . basename($_FILES["photo_utilisateur"]["name"]);
-        // Extension de fichier autorisée
-        $extension_fichier = pathinfo($fichier_upload, PATHINFO_EXTENSION);
-        $extension_autorisee = array('jpg', 'jpeg', 'png', 'gif');
-
-        if (!in_array($extension_fichier, $extension_autorisee)) {
-            $photo_utilisateur_err = "Seuls les fichiers JPG, JPEG, PNG et GIF sont autorisés.";
+        $image_name = saveImage($_FILES['photo_utilisateur'], 'photo/user');
+        if ($image_name === null) {
+            $photo_utilisateur_err = "Seules les images JPG, PNG et GIF sont acceptées.";
         } else {
-            // Télécharger le fichier
-            if (move_uploaded_file($_FILES["photo_utilisateur"]["tmp_name"], $fichier_upload)) {
-                $photo_utilisateur = basename($_FILES["photo_utilisateur"]["name"]);
-            } else {
-                $photo_utilisateur_err = "Une erreur s'est produite lors du téléchargement de la photo.";
-            }
+            $photo_utilisateur = $image_name;
         }
     }
 
@@ -100,8 +88,6 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST["modifier_utilisateur"]
         }
     }
 
-    // Libérer la requête
-    mysqli_stmt_close($stmt);
 }
 ?>
 
@@ -120,6 +106,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST["modifier_utilisateur"]
     <div class="container">
         <h1>Modifier un Utilisateur</h1>
         <form action="<?php echo htmlspecialchars($_SERVER["PHP_SELF"]); ?>" method="post" enctype="multipart/form-data">
+            <?= csrf_field() ?>
             <label for="id_utilisateur">Sélectionner un utilisateur à modifier :</label>
             <select id="id_utilisateur" name="id_utilisateur" required>
                 <option value="">Sélectionner un utilisateur</option>
@@ -127,18 +114,18 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST["modifier_utilisateur"]
                 $requete_utilisateurs = "SELECT id_utilisateur, pseudo FROM utilisateur ORDER BY pseudo";
                 $result_utilisateurs = mysqli_query($connexionBd, $requete_utilisateurs);
                 while ($utilisateur = mysqli_fetch_assoc($result_utilisateurs)) {
-                    echo "<option value='" . $utilisateur['id_utilisateur'] . "'>" . $utilisateur['pseudo'] . "</option>";
+                    echo "<option value='" . h($utilisateur['id_utilisateur']) . "'>" . h($utilisateur['pseudo']) . "</option>";
                 }
                 ?>
             </select>
             <br>
 
             <label for="pseudo">Pseudo:</label>
-            <input type="text" id="pseudo" name="pseudo" value="<?php echo $pseudo; ?>" required>
+            <input type="text" id="pseudo" name="pseudo" value="<?php echo h($pseudo); ?>" required>
             <br>
 
             <label for="login">Login:</label>
-            <input type="text" id="login" name="login" value="<?php echo $login; ?>" required>
+            <input type="text" id="login" name="login" value="<?php echo h($login); ?>" required>
             <br>
 
             <label for="mot_de_passe">Mot de passe (laisser vide pour ne pas changer):</label>

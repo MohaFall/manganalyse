@@ -1,5 +1,5 @@
 <?php
-session_start();
+require_once __DIR__ . '/security.php';
 include("traitement/connexion.php");
 
 // Vérifier si l'utilisateur est connecté et s'il est administrateur
@@ -53,23 +53,11 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST["modifier_auteur"])) {
 
     // Valider la photo de l'auteur
     if (!empty($_FILES['photo_auteur']['name'])) {
-        // Chemin du dossier où seront stockées les photos des auteurs
-        $dossier_upload = "photo/auteur/";
-        // Chemin complet du fichier
-        $fichier_upload = $dossier_upload . basename($_FILES["photo_auteur"]["name"]);
-        // Extension de fichier autorisée
-        $extension_fichier = pathinfo($fichier_upload, PATHINFO_EXTENSION);
-        $extension_autorisee = array('jpg', 'jpeg', 'png', 'gif');
-
-        if (!in_array($extension_fichier, $extension_autorisee)) {
-            $photo_auteur_err = "Seuls les fichiers JPG, JPEG, PNG et GIF sont autorisés.";
+        $image_name = saveImage($_FILES['photo_auteur'], 'photo/auteur');
+        if ($image_name === null) {
+            $photo_auteur_err = "Seules les images JPG, PNG et GIF sont acceptées.";
         } else {
-            // Télécharger le fichier
-            if (move_uploaded_file($_FILES["photo_auteur"]["tmp_name"], $fichier_upload)) {
-                $photo_auteur = basename($_FILES["photo_auteur"]["name"]);
-            } else {
-                $photo_auteur_err = "Une erreur s'est produite lors du téléchargement de la photo.";
-            }
+            $photo_auteur = $image_name;
         }
     }
 
@@ -106,6 +94,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST["modifier_auteur"])) {
     <div class="container">
         <h1>Modifier un Auteur</h1>
         <form action="<?php echo htmlspecialchars($_SERVER["PHP_SELF"]); ?>" method="post">
+            <?= csrf_field() ?>
             <label for="id_auteur">Sélectionner un auteur à modifier :</label>
             <select id="id_auteur" name="id_auteur">
                 <option value="">Sélectionner un auteur</option>
@@ -114,7 +103,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST["modifier_auteur"])) {
                 $result_auteurs = mysqli_query($connexionBd, $requete_auteurs);
                 while ($auteur = mysqli_fetch_assoc($result_auteurs)) {
                     $selected = ($auteur['id_auteur'] == $id_auteur) ? 'selected' : '';
-                    echo "<option value='" . $auteur['id_auteur'] . "' $selected>" . $auteur['nom_auteur'] . " " . $auteur['prenom_auteur'] . "</option>";
+                    echo "<option value='" . h($auteur['id_auteur']) . "' $selected>" . h($auteur['nom_auteur']) . " " . h($auteur['prenom_auteur']) . "</option>";
                 }
                 ?>
             </select>
@@ -123,17 +112,18 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST["modifier_auteur"])) {
 
         <?php if (!empty($id_auteur)) : ?>
             <form action="<?php echo htmlspecialchars($_SERVER["PHP_SELF"]); ?>" method="post" enctype="multipart/form-data">
-                <input type="hidden" name="id_auteur" value="<?php echo $id_auteur; ?>">
+                <?= csrf_field() ?>
+                <input type="hidden" name="id_auteur" value="<?php echo h($id_auteur); ?>">
                 <label for="nom_auteur">Nom de l'Auteur:</label>
-                <input type="text" id="nom_auteur" name="nom_auteur" value="<?php echo $nom_auteur; ?>" required>
+                <input type="text" id="nom_auteur" name="nom_auteur" value="<?php echo h($nom_auteur); ?>" required>
                 <br>
 
                 <label for="prenom_auteur">Prénom de l'Auteur:</label>
-                <input type="text" id="prenom_auteur" name="prenom_auteur" value="<?php echo $prenom_auteur; ?>" required>
+                <input type="text" id="prenom_auteur" name="prenom_auteur" value="<?php echo h($prenom_auteur); ?>" required>
                 <br>
 
                 <label for="date_naissance">Date de Naissance:</label>
-                <input type="date" id="date_naissance" name="date_naissance" value="<?php echo $date_naissance; ?>" required>
+                <input type="date" id="date_naissance" name="date_naissance" value="<?php echo h($date_naissance); ?>" required>
                 <br>
 
                 <label for="photo_auteur">Photo de l'Auteur:</label>

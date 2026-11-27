@@ -1,3 +1,4 @@
+<?php require_once __DIR__ . '/security.php'; ?>
 <!DOCTYPE html>
 <html lang="fr">
 
@@ -29,6 +30,7 @@
         <div class="login" id="login-div">
             <h2>Connexion</h2>
             <form action="traitement/login.php" method="post">
+                <?= csrf_field() ?>
                 <input type="text" name="log" id="log" required maxlength="16" placeholder="login">
                 <input type="password" name="mdp" id="mdp" required maxlength="16" placeholder="mot de passe">
                 <button>Connexion</button>
@@ -47,6 +49,7 @@
         <div class="register" id="register-div" style="display: none;">
             <h2>Inscription</h2>
             <form action="traitement/inscription.php" method="post" enctype="multipart/form-data">
+                <?= csrf_field() ?>
                 <input type="text" name="pseudo" id="pseudo" required maxlength="16" placeholder="Pseudo">
                 <input type="text" name="log" id="log" required maxlength="32" placeholder="login">
                 <input type="password" name="mdp" id="mdp" required maxlength="16" placeholder="Mot de passe">

@@ -1,5 +1,5 @@
 <?php
-session_start();
+require_once __DIR__ . '/security.php';
 include("traitement/connexion.php");
 
 // Vérifier si l'utilisateur est connecté et s'il est administrateur
@@ -25,23 +25,11 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
     // Valider la photo de l'auteur
     if (!empty($_FILES['photo_auteur']['name'])) {
-        // Chemin du dossier où seront stockées les photos des auteurs
-        $dossier_upload = "photo/auteur/";
-        // Chemin complet du fichier
-        $fichier_upload = $dossier_upload . basename($_FILES["photo_auteur"]["name"]);
-        // Extension de fichier autorisée
-        $extension_fichier = pathinfo($fichier_upload, PATHINFO_EXTENSION);
-        $extension_autorisee = array('jpg', 'jpeg', 'png', 'gif');
-
-        if (!in_array($extension_fichier, $extension_autorisee)) {
-            $photo_auteur_err = "Seuls les fichiers JPG, JPEG, PNG et GIF sont autorisés.";
+        $image_name = saveImage($_FILES['photo_auteur'], 'photo/auteur');
+        if ($image_name === null) {
+            $photo_auteur_err = "Seules les images JPG, PNG et GIF sont acceptées.";
         } else {
-            // Télécharger le fichier
-            if (move_uploaded_file($_FILES["photo_auteur"]["tmp_name"], $fichier_upload)) {
-                $photo_auteur = basename($_FILES["photo_auteur"]["name"]);
-            } else {
-                $photo_auteur_err = "Une erreur s'est produite lors du téléchargement de la photo.";
-            }
+            $photo_auteur = $image_name;
         }
     }
 
@@ -81,28 +69,29 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         <?php if (!empty($nom_auteur_err) || !empty($prenom_auteur_err) || !empty($date_naissance_err) || !empty($photo_auteur_err)) : ?>
             <div class="errors">
                 <?php if (!empty($nom_auteur_err)) : ?>
-                    <p><?php echo $nom_auteur_err; ?></p>
+                    <p><?php echo h($nom_auteur_err); ?></p>
                 <?php endif; ?>
                 <?php if (!empty($prenom_auteur_err)) : ?>
-                    <p><?php echo $prenom_auteur_err; ?></p>
+                    <p><?php echo h($prenom_auteur_err); ?></p>
                 <?php endif; ?>
                 <?php if (!empty($date_naissance_err)) : ?>
-                    <p><?php echo $date_naissance_err; ?></p>
+                    <p><?php echo h($date_naissance_err); ?></p>
                 <?php endif; ?>
                 <?php if (!empty($photo_auteur_err)) : ?>
-                    <p><?php echo $photo_auteur_err; ?></p>
+                    <p><?php echo h($photo_auteur_err); ?></p>
                 <?php endif; ?>
             </div>
         <?php endif; ?>
         <form action="<?php echo htmlspecialchars($_SERVER["PHP_SELF"]); ?>" method="post" enctype="multipart/form-data">
+            <?= csrf_field() ?>
             <label for="nom_auteur">Nom de l'Auteur:</label>
-            <input type="text" id="nom_auteur" name="nom_auteur" value="<?php echo $nom_auteur; ?>" required>
+            <input type="text" id="nom_auteur" name="nom_auteur" value="<?php echo h($nom_auteur); ?>" required>
             <br>
             <label for="prenom_auteur">Prénom de l'Auteur:</label>
-            <input type="text" id="prenom_auteur" name="prenom_auteur" value="<?php echo $prenom_auteur; ?>" required>
+            <input type="text" id="prenom_auteur" name="prenom_auteur" value="<?php echo h($prenom_auteur); ?>" required>
             <br>
             <label for="date_naissance">Date de Naissance:</label>
-            <input type="date" id="date_naissance" name="date_naissance" value="<?php echo $date_naissance; ?>" required>
+            <input type="date" id="date_naissance" name="date_naissance" value="<?php echo h($date_naissance); ?>" required>
             <br>
             <label for="photo_auteur">Photo de l'Auteur:</label>
             <input type="file" id="photo_auteur" name="photo_auteur">

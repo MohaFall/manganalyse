@@ -1,5 +1,5 @@
 <?php
-session_start();
+require_once __DIR__ . '/security.php';
 include("traitement/connexion.php");
 
 // Récupérer tous les auteurs
@@ -69,9 +69,9 @@ $result_auteurs = mysqli_query($connexionBd, $requete_auteurs);
         <ul class="auteur-list">
             <?php while ($auteur = mysqli_fetch_assoc($result_auteurs)) : ?>
                 <li>
-                    <img src="photo/auteur/<?php echo $auteur['photo_auteur']; ?>" alt="<?php echo $auteur['nom_auteur'] . " " . $auteur['prenom_auteur']; ?>">
-                    <a href="auteur.php?id=<?php echo $auteur['id_auteur']; ?>">
-                        <?php echo $auteur['nom_auteur'] . " " . $auteur['prenom_auteur']; ?>
+                    <img src="photo/auteur/<?php echo h($auteur['photo_auteur']); ?>" alt="<?php echo h($auteur['nom_auteur'] . " " . $auteur['prenom_auteur']); ?>">
+                    <a href="auteur.php?id=<?php echo h($auteur['id_auteur']); ?>">
+                        <?php echo h($auteur['nom_auteur'] . " " . $auteur['prenom_auteur']); ?>
                     </a>
                 </li>
             <?php endwhile; ?>

@@ -1,5 +1,5 @@
 <?php
-session_start();
+require_once __DIR__ . '/security.php';
 include("traitement/connexion.php");
 
 // Vérifier si l'utilisateur est connecté et s'il est administrateur
@@ -34,7 +34,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                 header("Location: accueil.php");
                 exit();
             } else {
-                echo "Une erreur s'est produite. Veuillez réessayer plus tard."; echo $requete_ajout_utilisateur;
+                echo "Une erreur s'est produite. Veuillez réessayer plus tard.";
             }
         } else {
             echo "Une erreur s'est produite. Veuillez réessayer plus tard.";
@@ -59,19 +59,20 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     <div class="container">
         <h1>Ajouter un Utilisateur Admin</h1>
         <form action="<?php echo htmlspecialchars($_SERVER["PHP_SELF"]); ?>" method="post">
+            <?= csrf_field() ?>
             <label for="pseudo">Pseudo:</label>
-            <input type="text" id="pseudo" name="pseudo" value="<?php echo $nom_utilisateur; ?>" required>
-            <span class="error"><?php echo $nom_utilisateur_err; ?></span>
+            <input type="text" id="pseudo" name="pseudo" value="<?php echo h($nom_utilisateur); ?>" required>
+            <span class="error"><?php echo h($nom_utilisateur_err); ?></span>
             <br>
             
             <label for="login">Login:</label>
-            <input type="text" id="login" name="login" value="<?php echo $prenom_utilisateur; ?>" required>
-            <span class="error"><?php echo $prenom_utilisateur_err; ?></span>
+            <input type="text" id="login" name="login" value="<?php echo h($prenom_utilisateur); ?>" required>
+            <span class="error"><?php echo h($prenom_utilisateur_err); ?></span>
             <br>
             
             <label for="mot_de_passe">Mot de passe:</label>
             <input type="password" id="mot_de_passe" name="mot_de_passe" required>
-            <span class="error"><?php echo $mot_de_passe_err; ?></span>
+            <span class="error"><?php echo h($mot_de_passe_err); ?></span>
             <br>
             
             <button type="submit">Ajouter</button>
