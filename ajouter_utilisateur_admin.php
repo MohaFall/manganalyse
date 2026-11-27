@@ -25,7 +25,8 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
     // Si toutes les entrées sont valides, insérer l'utilisateur dans la base de données
     if (empty($nom_utilisateur_err) && empty($prenom_utilisateur_err) && empty($mot_de_passe_err)) {
-        $requete_ajout_utilisateur = "INSERT INTO utilisateur (pseudo, login, mot_de_passe, id_fonction) VALUES (?, ?, ?, 1)";
+        // photo_utilisateur is mandatory in the table: empty until the user picks a picture
+        $requete_ajout_utilisateur = "INSERT INTO utilisateur (pseudo, login, mot_de_passe, photo_utilisateur, id_fonction) VALUES (?, ?, ?, '', 1)";
         if (mysqli_execute_query($connexionBd, $requete_ajout_utilisateur, [$pseudo, $login, $mot_de_passe])) {
             // Rediriger vers la page d'accueil après l'ajout de l'utilisateur
             header("Location: accueil.php");

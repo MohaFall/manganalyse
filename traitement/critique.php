@@ -25,7 +25,9 @@ if ($row['count'] > 0) {
 } else {
     // Insérer la nouvelle critique
     $requete_ajouter_critique = "INSERT INTO critique (id_utilisateur, id_manga, note, commentaire) VALUES (?, ?, ?, ?)";
-    mysqli_execute_query($connexionBd, $requete_ajouter_critique, [$utilisateur_id, $id_manga, $note === null ? null : (int) $note, $commentaire]);
+    if (!mysqli_execute_query($connexionBd, $requete_ajouter_critique, [$utilisateur_id, $id_manga, $note === null ? null : (int) $note, $commentaire])) {
+        exit("Votre critique n'a pas pu être enregistrée. <a href=\"../manga.php?id=$id_manga\">Retour au manga</a>");
+    }
 
     // Rediriger vers la page du manga avec un message de succès
     header("Location: ../manga.php?id=$id_manga&success=review_added");

@@ -111,7 +111,7 @@ $result_critiques = mysqli_execute_query($connexionBd, $requete_critiques, [(int
                     <label for="note">Note (sur 10):</label>
                     <input type="number" id="note" name="note" min="1" max="10" required><br>
                     <label for="commentaire">Commentaire:</label><br>
-                    <textarea id="commentaire" name="commentaire" rows="4" cols="50" required></textarea><br>
+                    <textarea id="commentaire" name="commentaire" rows="4" cols="50" maxlength="255" required></textarea><br>
                     <button type="submit">Soumettre</button>
                 </form>
             <?php endif; ?>
