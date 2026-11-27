@@ -21,15 +21,11 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     // Si l'ID du manga est valide, récupérer les informations du manga depuis la base de données
     if (empty($id_manga_err)) {
         $requete_info_manga = "SELECT nom_manga, id_auteur, date_sortie, id_genre, photo_manga FROM manga WHERE id_manga = ?";
-        $stmt = mysqli_prepare($connexionBd, $requete_info_manga);
-        mysqli_stmt_bind_param($stmt, "i", $id_manga);
+        $result = mysqli_execute_query($connexionBd, $requete_info_manga, [(int) $id_manga]);
 
-        if (mysqli_stmt_execute($stmt)) {
-            mysqli_stmt_store_result($stmt);
-
-            if (mysqli_stmt_num_rows($stmt) == 1) {
-                mysqli_stmt_bind_result($stmt, $nom_manga, $id_auteur, $date_sortie, $id_genre, $photo_manga);
-                mysqli_stmt_fetch($stmt);
+        if ($result) {
+            if (mysqli_num_rows($result) == 1) {
+                [$nom_manga, $id_auteur, $date_sortie, $id_genre, $photo_manga] = mysqli_fetch_row($result);
             } else {
                 echo "Aucun manga trouvé.";
             }
@@ -37,9 +33,6 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             echo "Une erreur s'est produite. Veuillez réessayer plus tard.";
         }
     }
-
-    // Libérer la requête
-    mysqli_stmt_close($stmt);
 }
 
 // Soumettre les modifications du manga
@@ -65,10 +58,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST["modifier_manga"])) {
     // Si aucune erreur, exécuter la requête de mise à jour
     if (empty($nom_manga_err) && empty($photo_manga_err)) {
         $requete_modification_manga = "UPDATE manga SET nom_manga=?, id_auteur=?, date_sortie=?, id_genre=?, photo_manga=? WHERE id_manga=?";
-        $stmt = mysqli_prepare($connexionBd, $requete_modification_manga);
-        mysqli_stmt_bind_param($stmt, "sisssi", $nom_manga, $id_auteur, $date_sortie, $id_genre, $photo_manga, $id_manga);
-
-        if (mysqli_stmt_execute($stmt)) {
+        if (mysqli_execute_query($connexionBd, $requete_modification_manga, [$nom_manga, (int) $id_auteur, $date_sortie, $id_genre, $photo_manga, (int) $id_manga])) {
             // Rediriger vers la page d'accueil après la mise à jour du manga
             header("Location: accueil.php");
             exit();

@@ -43,11 +43,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     // Si toutes les entrées sont valides, insérer le manga dans la base de données
     if (empty($nom_manga_err) && empty($auteur_err) && empty($date_sortie_err) && empty($genre_err) && empty($photo_manga_err)) {
         $requete_ajout_manga = "INSERT INTO manga (nom_manga, id_auteur, date_sortie, id_genre, photo_manga) VALUES (?, ?, ?, ?, ?)";
-        $stmt = mysqli_prepare($connexionBd, $requete_ajout_manga);
-        mysqli_stmt_bind_param($stmt, "sisss", $nom_manga, $auteur, $date_sortie, $genre, $photo_manga);
-    
-
-        if (mysqli_stmt_execute($stmt)) {
+        if (mysqli_execute_query($connexionBd, $requete_ajout_manga, [$nom_manga, (int) $auteur, $date_sortie, $genre, $photo_manga])) {
             // Rediriger vers la page d'accueil après l'ajout du manga
             header("Location: accueil.php");
             exit();

@@ -9,10 +9,8 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $mdp = $_POST['mdp'];
 
     // Requête préparée : le login ne peut pas modifier la requête (pas d'injection SQL)
-    $stmt = mysqli_prepare($connexionBd, "SELECT * FROM utilisateur WHERE login = ?");
-    mysqli_stmt_bind_param($stmt, "s", $login);
-    mysqli_stmt_execute($stmt);
-    $utilisateur = mysqli_fetch_assoc(mysqli_stmt_get_result($stmt));
+    $result = mysqli_execute_query($connexionBd, "SELECT * FROM utilisateur WHERE login = ?", [$login]);
+    $utilisateur = mysqli_fetch_assoc($result);
 
     // password_verify compare le mot de passe saisi avec l'empreinte stockée
     if ($utilisateur && password_verify($mdp, $utilisateur['mot_de_passe'])) {

@@ -21,17 +21,13 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     // Si l'ID de l'auteur est valide, supprimer l'auteur de la base de données
     if (empty($id_auteur_err)) {
         $requete_suppression_auteur = "DELETE FROM auteur WHERE id_auteur = ?";
-        $stmt = mysqli_prepare($connexionBd, $requete_suppression_auteur);
-        mysqli_stmt_bind_param($stmt, "i", $id_auteur);
-
-        if (mysqli_stmt_execute($stmt)) {
+        if (mysqli_execute_query($connexionBd, $requete_suppression_auteur, [(int) $id_auteur])) {
             // Rediriger vers la page d'accueil après la suppression de l'auteur
             header("Location: accueil.php");
             exit();
         } else {
             echo "Une erreur s'est produite lors de la suppression de l'auteur.";
         }
-        mysqli_stmt_close($stmt);
     }
 }
 ?>

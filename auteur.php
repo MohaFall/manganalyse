@@ -7,18 +7,12 @@ $id_auteur = $_GET['id'];
 
 // Récupérer les informations de l'auteur
 $requete_auteur = "SELECT * FROM auteur WHERE id_auteur = ?";
-$stmt = mysqli_prepare($connexionBd, $requete_auteur);
-mysqli_stmt_bind_param($stmt, "i", $id_auteur);
-mysqli_stmt_execute($stmt);
-$result_auteur = mysqli_stmt_get_result($stmt);
+$result_auteur = mysqli_execute_query($connexionBd, $requete_auteur, [(int) $id_auteur]);
 $auteur = mysqli_fetch_assoc($result_auteur);
 
 // Récupérer les mangas de l'auteur
 $requete_mangas_auteur = "SELECT * FROM manga WHERE id_auteur = ?";
-$stmt = mysqli_prepare($connexionBd, $requete_mangas_auteur);
-mysqli_stmt_bind_param($stmt, "i", $id_auteur);
-mysqli_stmt_execute($stmt);
-$result_mangas_auteur = mysqli_stmt_get_result($stmt);
+$result_mangas_auteur = mysqli_execute_query($connexionBd, $requete_mangas_auteur, [(int) $id_auteur]);
 ?>
 
 <!DOCTYPE html>

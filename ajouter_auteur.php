@@ -36,15 +36,10 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     // Si toutes les entrées sont valides, insérer l'auteur dans la base de données
     if (empty($nom_auteur_err) && empty($prenom_auteur_err) && empty($date_naissance_err) && empty($photo_auteur_err)) {
         $requete_ajout_auteur = "INSERT INTO auteur (nom_auteur, prenom_auteur, date_naissance, photo_auteur) VALUES (?, ?, ?, ?)";
-        if ($stmt = mysqli_prepare($connexionBd, $requete_ajout_auteur)) {
-            mysqli_stmt_bind_param($stmt, "ssss", $nom_auteur, $prenom_auteur, $date_naissance, $photo_auteur);
-            if (mysqli_stmt_execute($stmt)) {
-                // Rediriger vers la page d'accueil après l'ajout de l'auteur
-                header("Location: accueil.php");
-                exit();
-            } else {
-                echo "Une erreur s'est produite. Veuillez réessayer plus tard.";
-            }
+        if (mysqli_execute_query($connexionBd, $requete_ajout_auteur, [$nom_auteur, $prenom_auteur, $date_naissance, $photo_auteur])) {
+            // Rediriger vers la page d'accueil après l'ajout de l'auteur
+            header("Location: accueil.php");
+            exit();
         } else {
             echo "Une erreur s'est produite. Veuillez réessayer plus tard.";
         }

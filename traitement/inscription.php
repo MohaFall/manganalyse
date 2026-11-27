@@ -27,10 +27,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             echo "<center><p>Seules les images JPG, PNG et GIF sont acceptées</p></center>";
         } else {
             // id_fonction = 2 : compte utilisateur normal
-            $stmt = mysqli_prepare($connexionBd, "INSERT INTO utilisateur (pseudo, login, mot_de_passe, photo_utilisateur, id_fonction) VALUES (?, ?, ?, ?, 2)");
-            mysqli_stmt_bind_param($stmt, "ssss", $pseudo, $login, $mdp, $file_name);
-
-            if (mysqli_stmt_execute($stmt)) {
+            if (mysqli_execute_query($connexionBd, "INSERT INTO utilisateur (pseudo, login, mot_de_passe, photo_utilisateur, id_fonction) VALUES (?, ?, ?, ?, 2)", [$pseudo, $login, $mdp, $file_name])) {
                 echo "<center><p>Enregistrement effectué</p></center>";
             } else {
                 echo "<center><p>Erreur lors de l'enregistrement</p></center>";

@@ -22,21 +22,15 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST["id_utilisateur"])) {
     // Si l'ID de l'utilisateur est valide, récupérer les informations de l'utilisateur depuis la base de données
     if (empty($id_utilisateur_err)) {
         $requete_info_utilisateur = "SELECT pseudo, login, id_fonction, photo_utilisateur FROM utilisateur WHERE id_utilisateur = ?";
-        if ($stmt = mysqli_prepare($connexionBd, $requete_info_utilisateur)) {
-            mysqli_stmt_bind_param($stmt, "i", $id_utilisateur);
-            if (mysqli_stmt_execute($stmt)) {
-                mysqli_stmt_store_result($stmt);
-                if (mysqli_stmt_num_rows($stmt) == 1) {
-                    mysqli_stmt_bind_result($stmt, $pseudo, $login, $fonction, $photo_utilisateur);
-                    mysqli_stmt_fetch($stmt);
-                } else {
-                    echo "Aucun utilisateur trouvé.";
-                }
+        $result = mysqli_execute_query($connexionBd, $requete_info_utilisateur, [(int) $id_utilisateur]);
+        if ($result) {
+            if (mysqli_num_rows($result) == 1) {
+                [$pseudo, $login, $fonction, $photo_utilisateur] = mysqli_fetch_row($result);
             } else {
-                echo "Une erreur s'est produite. Veuillez réessayer plus tard.";
+                echo "Aucun utilisateur trouvé.";
             }
-            // Libérer la requête
-            mysqli_stmt_close($stmt);
+        } else {
+            echo "Une erreur s'est produite. Veuillez réessayer plus tard.";
         }
     }
 }
@@ -70,16 +64,14 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST["modifier_utilisateur"]
         if (!empty($mot_de_passe)) {
             // Mettre à jour avec le mot de passe et la photo
             $requete_modification_utilisateur = "UPDATE utilisateur SET pseudo=?, login=?, mot_de_passe=?, id_fonction=?, photo_utilisateur=? WHERE id_utilisateur=?";
-            $stmt = mysqli_prepare($connexionBd, $requete_modification_utilisateur);
-            mysqli_stmt_bind_param($stmt, "sssssi", $pseudo, $login, $mot_de_passe, $fonction, $photo_utilisateur, $id_utilisateur);
+            $parametres = [$pseudo, $login, $mot_de_passe, $fonction, $photo_utilisateur, (int) $id_utilisateur];
         } else {
             // Mettre à jour sans le mot de passe mais avec la photo
             $requete_modification_utilisateur = "UPDATE utilisateur SET pseudo=?, login=?, id_fonction=?, photo_utilisateur=? WHERE id_utilisateur=?";
-            $stmt = mysqli_prepare($connexionBd, $requete_modification_utilisateur);
-            mysqli_stmt_bind_param($stmt, "ssssi", $pseudo, $login, $fonction, $photo_utilisateur, $id_utilisateur);
+            $parametres = [$pseudo, $login, $fonction, $photo_utilisateur, (int) $id_utilisateur];
         }
 
-        if (mysqli_stmt_execute($stmt)) {
+        if (mysqli_execute_query($connexionBd, $requete_modification_utilisateur, $parametres)) {
             // Rediriger vers la page d'accueil après la mise à jour de l'utilisateur
             header("Location: accueil.php");
             exit();

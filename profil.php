@@ -10,10 +10,7 @@ $requete_user = "SELECT utilisateur.id_utilisateur, utilisateur.pseudo, utilisat
                  FROM utilisateur
                  INNER JOIN fonction ON fonction.id_fonction = utilisateur.id_fonction
                  WHERE utilisateur.id_utilisateur = ?";
-$stmt = mysqli_prepare($connexionBd, $requete_user);
-mysqli_stmt_bind_param($stmt, "i", $id_utilisateur);
-mysqli_stmt_execute($stmt);
-$result_user = mysqli_stmt_get_result($stmt);
+$result_user = mysqli_execute_query($connexionBd, $requete_user, [(int) $id_utilisateur]);
 $user = mysqli_fetch_assoc($result_user);
 
 // Vérifier si l'utilisateur est connecté et si c'est son propre profil
@@ -24,9 +21,7 @@ if ($is_own_profile && $_SERVER['REQUEST_METHOD'] == 'POST') {
     if (isset($_POST['pseudo'])) {
         $new_pseudo = $_POST['pseudo'];
         $requete_update_pseudo = "UPDATE utilisateur SET pseudo = ? WHERE id_utilisateur = ?";
-        $stmt = mysqli_prepare($connexionBd, $requete_update_pseudo);
-        mysqli_stmt_bind_param($stmt, "si", $new_pseudo, $id_utilisateur);
-        mysqli_stmt_execute($stmt);
+        mysqli_execute_query($connexionBd, $requete_update_pseudo, [$new_pseudo, (int) $id_utilisateur]);
         $user['pseudo'] = $new_pseudo; // Mettre à jour le pseudo dans l'array utilisateur
     }
 
@@ -34,9 +29,7 @@ if ($is_own_profile && $_SERVER['REQUEST_METHOD'] == 'POST') {
         $photo_name = saveImage($_FILES['photo'], 'photo/user');
         if ($photo_name !== null) {
             $requete_update_photo = "UPDATE utilisateur SET photo_utilisateur = ? WHERE id_utilisateur = ?";
-            $stmt = mysqli_prepare($connexionBd, $requete_update_photo);
-            mysqli_stmt_bind_param($stmt, "si", $photo_name, $id_utilisateur);
-            mysqli_stmt_execute($stmt);
+            mysqli_execute_query($connexionBd, $requete_update_photo, [$photo_name, (int) $id_utilisateur]);
             $user['photo_utilisateur'] = $photo_name; // Mettre à jour la photo dans l'array utilisateur
         } else {
             $photo_err = "Seules les images JPG, PNG et GIF sont acceptées.";
@@ -49,10 +42,7 @@ $requete_critiques = "SELECT critique.id_critique, critique.note, critique.comme
                       FROM critique
                       INNER JOIN manga ON critique.id_manga = manga.id_manga
                       WHERE critique.id_utilisateur = ?";
-$stmt_critiques = mysqli_prepare($connexionBd, $requete_critiques);
-mysqli_stmt_bind_param($stmt_critiques, "i", $id_utilisateur);
-mysqli_stmt_execute($stmt_critiques);
-$result_critiques = mysqli_stmt_get_result($stmt_critiques);
+$result_critiques = mysqli_execute_query($connexionBd, $requete_critiques, [(int) $id_utilisateur]);
 
 ?>
 

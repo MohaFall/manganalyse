@@ -22,17 +22,12 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     // Si aucune erreur, exécuter la requête de suppression
     if (empty($id_utilisateur_err)) {
         $requete_suppression_utilisateur = "DELETE FROM utilisateur WHERE id_utilisateur = ?";
-        if ($stmt = mysqli_prepare($connexionBd, $requete_suppression_utilisateur)) {
-            mysqli_stmt_bind_param($stmt, "i", $id_utilisateur);
-            if (mysqli_stmt_execute($stmt)) {
-                // Rediriger vers la page d'accueil après la suppression de l'utilisateur
-                header("Location: accueil.php");
-                exit();
-            } else {
-                echo "Une erreur s'est produite lors de la suppression de l'utilisateur.";
-            }
-            // Libérer la requête
-            mysqli_stmt_close($stmt);
+        if (mysqli_execute_query($connexionBd, $requete_suppression_utilisateur, [(int) $id_utilisateur])) {
+            // Rediriger vers la page d'accueil après la suppression de l'utilisateur
+            header("Location: accueil.php");
+            exit();
+        } else {
+            echo "Une erreur s'est produite lors de la suppression de l'utilisateur.";
         }
     }
 }

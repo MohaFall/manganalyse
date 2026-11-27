@@ -21,15 +21,11 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST["selectionner_auteur"])
     // Si l'ID de l'auteur est valide, récupérer les informations de l'auteur depuis la base de données
     if (empty($id_auteur_err)) {
         $requete_info_auteur = "SELECT nom_auteur, prenom_auteur, date_naissance, photo_auteur FROM auteur WHERE id_auteur = ?";
-        $stmt = mysqli_prepare($connexionBd, $requete_info_auteur);
-        mysqli_stmt_bind_param($stmt, "i", $id_auteur);
+        $result = mysqli_execute_query($connexionBd, $requete_info_auteur, [(int) $id_auteur]);
 
-        if (mysqli_stmt_execute($stmt)) {
-            mysqli_stmt_store_result($stmt);
-
-            if (mysqli_stmt_num_rows($stmt) == 1) {
-                mysqli_stmt_bind_result($stmt, $nom_auteur, $prenom_auteur, $date_naissance, $photo_auteur);
-                mysqli_stmt_fetch($stmt);
+        if ($result) {
+            if (mysqli_num_rows($result) == 1) {
+                [$nom_auteur, $prenom_auteur, $date_naissance, $photo_auteur] = mysqli_fetch_row($result);
             } else {
                 echo "Aucun auteur trouvé.";
             }
@@ -37,9 +33,6 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST["selectionner_auteur"])
             echo "Une erreur s'est produite. Veuillez réessayer plus tard.";
         }
     }
-
-    // Libérer la requête
-    mysqli_stmt_close($stmt);
 }
 
 // Soumettre les modifications de l'auteur
@@ -64,17 +57,13 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST["modifier_auteur"])) {
     // Si aucune erreur, exécuter la requête de mise à jour
     if (empty($nom_auteur_err) && empty($prenom_auteur_err) && empty($date_naissance_err) && empty($photo_auteur_err)) {
         $requete_modification_auteur = "UPDATE auteur SET nom_auteur=?, prenom_auteur=?, date_naissance=?, photo_auteur=? WHERE id_auteur=?";
-        $stmt = mysqli_prepare($connexionBd, $requete_modification_auteur);
-        mysqli_stmt_bind_param($stmt, "ssssi", $nom_auteur, $prenom_auteur, $date_naissance, $photo_auteur, $id_auteur);
-
-        if (mysqli_stmt_execute($stmt)) {
+        if (mysqli_execute_query($connexionBd, $requete_modification_auteur, [$nom_auteur, $prenom_auteur, $date_naissance, $photo_auteur, (int) $id_auteur])) {
             // Rediriger vers la page d'accueil après la mise à jour de l'auteur
             header("Location: accueil.php");
             exit();
         } else {
             echo "Une erreur s'est produite lors de la mise à jour de l'auteur.";
         }
-        mysqli_stmt_close($stmt);
     }
 }
 ?>

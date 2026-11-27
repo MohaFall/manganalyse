@@ -23,10 +23,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     // Si l'ID du manga est valide, supprimer le manga de la base de données
     if (empty($id_manga_err)) {
         $requete_suppression_manga = "DELETE FROM manga WHERE id_manga = ?";
-        $stmt = mysqli_prepare($connexionBd, $requete_suppression_manga);
-        mysqli_stmt_bind_param($stmt, "i", $id_manga);
-
-        if (mysqli_stmt_execute($stmt)) {
+        if (mysqli_execute_query($connexionBd, $requete_suppression_manga, [(int) $id_manga])) {
             // Rediriger vers la page d'accueil après la suppression du manga
             header("Location: accueil.php");
             exit();

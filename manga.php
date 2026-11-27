@@ -15,10 +15,7 @@ $requete_manga = "SELECT manga.*, auteur.nom_auteur AS nom_auteur, genre.nom_gen
                     LEFT JOIN critique ON manga.id_manga = critique.id_manga
                     WHERE manga.id_manga = ?
                     GROUP BY manga.id_manga";
-$stmt = mysqli_prepare($connexionBd, $requete_manga);
-mysqli_stmt_bind_param($stmt, "i", $id_manga);
-mysqli_stmt_execute($stmt);
-$result_manga = mysqli_stmt_get_result($stmt);
+$result_manga = mysqli_execute_query($connexionBd, $requete_manga, [(int) $id_manga]);
 $manga = mysqli_fetch_assoc($result_manga);
 
 // Récupérer les 3 dernières critiques du manga
@@ -28,10 +25,7 @@ $requete_critiques = "SELECT critique.*, utilisateur.pseudo AS pseudo, utilisate
                         WHERE critique.id_manga = ?
                         ORDER BY critique.id_critique DESC
                         LIMIT 3";
-$stmt = mysqli_prepare($connexionBd, $requete_critiques);
-mysqli_stmt_bind_param($stmt, "i", $id_manga);
-mysqli_stmt_execute($stmt);
-$result_critiques = mysqli_stmt_get_result($stmt);
+$result_critiques = mysqli_execute_query($connexionBd, $requete_critiques, [(int) $id_manga]);
 
 ?>
 
